@@ -30,6 +30,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { en_US, hi_IN, NzI18nService } from 'ng-zorro-antd/i18n';
 import { GlobalLoaderComponent } from "./shared/ui/global-loader/global-loader.component";
 import { SessionService } from './core/infrastructure/session.service';
+import { LocalizationService } from './core/infrastructure/localization.service';
 import { CartService } from './features/public/services/cart.service'; // ✅ Adjust path
 import Lenis from 'lenis';
 
@@ -43,11 +44,14 @@ export class App implements OnInit {
   protected readonly title = signal('duster.ecom');
   private i18n = inject(NzI18nService);
   private sessionService = inject(SessionService); // ✅
+  private localizationService = inject(LocalizationService);
   private cartService = inject(CartService);       // ✅
   private platformId = inject(PLATFORM_ID);
   private lenis: Lenis | null = null;
 
   ngOnInit(): void {
+    // Initialize localization (English default with zero external calls; restores active session language if set)
+    this.localizationService.initialize();
     this.restoreCustomerCart();
     if (isPlatformBrowser(this.platformId)) {
       this.initLenis();
@@ -89,10 +93,10 @@ export class App implements OnInit {
   }
 
   changeToEnglish() {
-    this.i18n.setLocale(en_US);
+    void this.localizationService.setLanguage('en-US');
   }
 
   changeToHindi() {
-    this.i18n.setLocale(hi_IN);
+    void this.localizationService.setLanguage('hi-IN');
   }
 }

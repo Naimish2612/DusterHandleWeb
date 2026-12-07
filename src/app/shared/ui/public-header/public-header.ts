@@ -11,6 +11,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { SessionService } from '../../../core/infrastructure/session.service';
 import { ClientUserService, ClientNavbarUser } from '../../../core/infrastructure/client-user.service';
+import { LocalizationService, SupportedLanguageId } from '../../../core/infrastructure/localization.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { UserProfile } from '../sidebar/sidebar.component';
@@ -39,6 +40,13 @@ export class PublicHeader implements OnInit {
   private message = inject(NzMessageService);
   private destroyRef = inject(DestroyRef);
   private cartService = inject(CartService);
+  private localizationService = inject(LocalizationService);
+
+  /** Available localization options (configured centrally in LocalizationService). */
+  readonly languages = this.localizationService.supportedLanguages;
+
+  /** Currently active language signal (defaults to English 'en'). */
+  readonly currentLanguage = this.localizationService.currentLanguage;
 
   cartCount = this.cartService.cartItemCount;
   userName = signal('');
@@ -61,6 +69,9 @@ export class PublicHeader implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
+    // Ensure localization is initialized even if header renders independently
+    this.localizationService.initialize();
+
     // Subscribe to user changes from service
     this.clientUserService.user$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -111,4 +122,12 @@ export class PublicHeader implements OnInit {
   openDrawer(): void { this.drawerOpen.set(true); }
 
   closeDrawer(): void { this.drawerOpen.set(false); }
+
+  /**
+   * Switches the active UI language via Google Translate (session-scoped).
+   * Selecting English restores default text without calling Google Translate on initial load.
+   */
+  selectLanguage(id: SupportedLanguageId): void {
+    void this.localizationService.setLanguage(id);
+  }
 }

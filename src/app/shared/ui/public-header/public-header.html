@@ -25,6 +25,42 @@
         <span nz-icon nzType="search" nzTheme="outline"></span>
       </button> -->
 
+      <!-- Localization Dropdown (beside Sign In / Account; notranslate prevents self-translation) -->
+      <div class="site-header__lang notranslate" translate="no">
+        <button type="button" nz-dropdown [nzDropdownMenu]="languageMenu" nzTrigger="click"
+          nzPlacement="bottomRight" class="site-header__lang-trigger"
+          [attr.aria-label]="'Select language (' + currentLanguage().label + ')'">
+          <ng-container *ngTemplateOutlet="flagIcon; context: { flag: currentLanguage().flag }"></ng-container>
+          <span class="site-header__lang-code">{{ currentLanguage().shortCode }}</span>
+          <span nz-icon nzType="down" class="site-header__lang-chevron"></span>
+        </button>
+
+        <nz-dropdown-menu #languageMenu="nzDropdownMenu">
+          <div class="lang-dropdown notranslate" translate="no">
+            <div class="lang-dropdown__header">Language</div>
+            <ul class="lang-dropdown__list">
+              @for (lang of languages; track lang.id) {
+              <li>
+                <button type="button" class="lang-dropdown__item"
+                  [class.lang-dropdown__item--active]="currentLanguage().id === lang.id"
+                  [attr.title]="lang.label + ' (' + lang.country + ')'"
+                  (click)="selectLanguage(lang.id)">
+                  <ng-container *ngTemplateOutlet="flagIcon; context: { flag: lang.flag }"></ng-container>
+                  <div class="lang-dropdown__text">
+                    <span class="lang-dropdown__code">{{ lang.shortCode }}</span>
+                    <span class="lang-dropdown__meta">{{ lang.label }} · {{ lang.country }}</span>
+                  </div>
+                  @if (currentLanguage().id === lang.id) {
+                  <span nz-icon nzType="check" class="lang-dropdown__check"></span>
+                  }
+                </button>
+              </li>
+              }
+            </ul>
+          </div>
+        </nz-dropdown-menu>
+      </div>
+
       @if (isLoggedIn) {
       <!-- Cart -->
       <!-- <a routerLink="/customer/checkout" class="site-header__icon-btn" aria-label="Cart">
@@ -188,6 +224,142 @@
       <a routerLink="/auth/signup" class="mobile-nav__cta mobile-nav__cta--primary" (click)="closeDrawer()">Get
         Started</a>
       }
+
+      <!-- Mobile Language Switcher (mirrors header dropdown inside drawer) -->
+      <div class="mobile-nav__divider"></div>
+      <div class="mobile-nav__lang notranslate" translate="no">
+        <span class="mobile-nav__lang-title">Language</span>
+        <div class="mobile-nav__lang-options">
+          @for (lang of languages; track lang.id) {
+          <button type="button" class="mobile-nav__lang-btn"
+            [class.mobile-nav__lang-btn--active]="currentLanguage().id === lang.id"
+            [attr.title]="lang.label + ' (' + lang.country + ')'"
+            (click)="selectLanguage(lang.id); closeDrawer()">
+            <ng-container *ngTemplateOutlet="flagIcon; context: { flag: lang.flag }"></ng-container>
+            <span class="mobile-nav__lang-code">{{ lang.shortCode }}</span>
+            <span class="mobile-nav__lang-name">{{ lang.country }}</span>
+          </button>
+          }
+        </div>
+      </div>
     </div>
   </ng-container>
 </nz-drawer>
+
+<!-- Reusable Country Flag SVGs (USA for English, India for Indian languages) -->
+<ng-template #flagIcon let-flag="flag">
+  @switch (flag) {
+    @case ('us') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="16" rx="2" fill="#FFFFFF" />
+      <rect y="0" width="24" height="1.23" fill="#B22234" />
+      <rect y="2.46" width="24" height="1.23" fill="#B22234" />
+      <rect y="4.92" width="24" height="1.23" fill="#B22234" />
+      <rect y="7.38" width="24" height="1.23" fill="#B22234" />
+      <rect y="9.84" width="24" height="1.23" fill="#B22234" />
+      <rect y="12.30" width="24" height="1.23" fill="#B22234" />
+      <rect y="14.77" width="24" height="1.23" fill="#B22234" />
+      <rect width="10.5" height="8.61" fill="#3C3B6E" />
+      <g fill="#FFFFFF">
+        <circle cx="2" cy="1.8" r="0.55" />
+        <circle cx="4.2" cy="1.8" r="0.55" />
+        <circle cx="6.4" cy="1.8" r="0.55" />
+        <circle cx="8.6" cy="1.8" r="0.55" />
+        <circle cx="3.1" cy="3.4" r="0.55" />
+        <circle cx="5.3" cy="3.4" r="0.55" />
+        <circle cx="7.5" cy="3.4" r="0.55" />
+        <circle cx="2" cy="5" r="0.55" />
+        <circle cx="4.2" cy="5" r="0.55" />
+        <circle cx="6.4" cy="5" r="0.55" />
+        <circle cx="8.6" cy="5" r="0.55" />
+        <circle cx="3.1" cy="6.6" r="0.55" />
+        <circle cx="5.3" cy="6.6" r="0.55" />
+        <circle cx="7.5" cy="6.6" r="0.55" />
+      </g>
+    </svg>
+    }
+    @case ('in') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="5.33" y="0" fill="#FF9933" />
+      <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
+      <rect width="24" height="5.33" y="10.67" fill="#138808" />
+      <circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="0.65" />
+      <circle cx="12" cy="8" r="0.45" fill="#000080" />
+    </svg>
+    }
+    @case ('gb') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="16" fill="#012169" />
+      <path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" stroke-width="3.2" />
+      <path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.6" />
+      <path d="M12 0V16M0 8H24" stroke="#FFFFFF" stroke-width="5" />
+      <path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3" />
+    </svg>
+    }
+    @case ('za') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="8" y="0" fill="#E03C31" />
+      <rect width="24" height="8" y="8" fill="#001489" />
+      <polygon points="0,0 10.5,8 0,16" fill="#000000" />
+      <path d="M0 1.2L9.2 8L0 14.8" fill="none" stroke="#FFB81C" stroke-width="1.4" />
+      <path d="M0 0L10.5 8H24M0 16L10.5 8H24" fill="none" stroke="#FFFFFF" stroke-width="4.4" />
+      <path d="M0 0L10.5 8H24M0 16L10.5 8H24" fill="none" stroke="#007749" stroke-width="2.6" />
+    </svg>
+    }
+    @case ('de') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="5.33" y="0" fill="#000000" />
+      <rect width="24" height="5.34" y="5.33" fill="#DD0000" />
+      <rect width="24" height="5.33" y="10.67" fill="#FFCE00" />
+    </svg>
+    }
+    @case ('ae') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="5.33" y="0" fill="#00732F" />
+      <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
+      <rect width="24" height="5.33" y="10.67" fill="#000000" />
+      <rect width="6" height="16" x="0" y="0" fill="#FF0000" />
+    </svg>
+    }
+    @case ('be') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="8" height="16" x="0" fill="#000000" />
+      <rect width="8" height="16" x="8" fill="#FDDA24" />
+      <rect width="8" height="16" x="16" fill="#EF3340" />
+    </svg>
+    }
+    @case ('nl') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="5.33" y="0" fill="#AE1C28" />
+      <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
+      <rect width="24" height="5.33" y="10.67" fill="#21468B" />
+    </svg>
+    }
+    @case ('dk') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="16" fill="#C60C30" />
+      <rect x="7" y="0" width="2.6" height="16" fill="#FFFFFF" />
+      <rect x="0" y="6.7" width="24" height="2.6" fill="#FFFFFF" />
+    </svg>
+    }
+    @case ('sa') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="16" fill="#006C35" />
+      <path d="M6.5 5.2H17.5M7.5 7.4H16.5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M6.5 11.2H17.5" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" />
+      <circle cx="16.5" cy="11.2" r="0.9" fill="#FFFFFF" />
+    </svg>
+    }
+    @case ('ke') {
+    <svg class="lang-flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="4.5" y="0" fill="#000000" />
+      <rect width="24" height="1" y="4.5" fill="#FFFFFF" />
+      <rect width="24" height="5" y="5.5" fill="#BB0000" />
+      <rect width="24" height="1" y="10.5" fill="#FFFFFF" />
+      <rect width="24" height="4.5" y="11.5" fill="#006600" />
+      <ellipse cx="12" cy="8" rx="2.1" ry="3.8" fill="#BB0000" stroke="#FFFFFF" stroke-width="0.7" />
+      <ellipse cx="12" cy="8" rx="0.8" ry="2.2" fill="#000000" />
+    </svg>
+    }
+  }
+</ng-template>
